@@ -75,6 +75,8 @@ const firstOperand = ref(null)
 const operator = ref(null)
 const isError = ref(false)
 const isNewNumber = ref(false)
+const isResultLocked = ref(false)
+const hasClearedPreview = ref(false)
 
 const formatNumber = (numStr) => {
   if (numStr === '') return '0'
@@ -106,6 +108,8 @@ const handleNumber = (num) => {
     return
   }
   
+  hasClearedPreview.value = false
+  
   if (isNewNumber.value) {
     displayValue.value = num
     isNewNumber.value = false
@@ -134,6 +138,7 @@ const handleOperator = (op) => {
   const formattedValue = formatNumber(displayValue.value)
   displayValue.value = formattedValue
   
+  hasClearedPreview.value = false
   if (firstOperand.value === null) {
     firstOperand.value = parseFloat(formattedValue)
     operator.value = op
@@ -182,6 +187,12 @@ const handleEquals = () => {
       return
   }
   
+  if (result === Infinity || result === -Infinity) {
+    displayValue.value = '数值溢出'
+    isError.value = true
+    return
+  }
+  
   const formattedResult = formatNumber(String(result))
   displayValue.value = formattedResult
   const displayOp = operator.value === '/' ? '÷' : operator.value === '*' ? '×' : operator.value
@@ -195,6 +206,7 @@ const handleEquals = () => {
   firstOperand.value = null
   operator.value = null
   isNewNumber.value = false
+  isResultLocked.value = true
 }
 
 const handleC = () => {
@@ -204,6 +216,8 @@ const handleC = () => {
   operator.value = null
   isError.value = false
   isNewNumber.value = false
+  isResultLocked.value = false
+  hasClearedPreview.value = false
 }
 
 const handleCE = () => {
@@ -221,6 +235,24 @@ const handleBackspace = () => {
     operator.value = null
     isError.value = false
     isNewNumber.value = false
+    isResultLocked.value = false
+    hasClearedPreview.value = false
+    return
+  }
+  
+  if (preview.value.includes('=')) {
+    if (!hasClearedPreview.value) {
+      preview.value = ''
+      hasClearedPreview.value = true
+    }
+    return
+  }
+  
+  if (hasClearedPreview.value) {
+    return
+  }
+  
+  if (preview.value !== '' && operator.value !== null && isNewNumber.value) {
     return
   }
   
@@ -260,6 +292,11 @@ const handleReciprocal = () => {
   }
   
   const result = 1 / value
+  if (result === Infinity || result === -Infinity) {
+    displayValue.value = '数值溢出'
+    isError.value = true
+    return
+  }
   const formattedValue = formatNumber(String(value))
   const formattedResult = formatNumber(String(result))
   preview.value = `1/(${formattedValue})`
@@ -267,6 +304,7 @@ const handleReciprocal = () => {
   firstOperand.value = null
   operator.value = null
   isNewNumber.value = true
+  isResultLocked.value = true
 }
 
 const handleSquare = () => {
@@ -276,6 +314,11 @@ const handleSquare = () => {
   
   const value = parseFloat(displayValue.value)
   const result = value * value
+  if (result === Infinity || result === -Infinity) {
+    displayValue.value = '数值溢出'
+    isError.value = true
+    return
+  }
   const formattedValue = formatNumber(String(value))
   const formattedResult = formatNumber(String(result))
   preview.value = `sqr(${formattedValue})`
@@ -283,6 +326,7 @@ const handleSquare = () => {
   firstOperand.value = null
   operator.value = null
   isNewNumber.value = true
+  isResultLocked.value = true
 }
 
 const handleSquareRoot = () => {
@@ -298,6 +342,11 @@ const handleSquareRoot = () => {
   }
   
   const result = Math.sqrt(value)
+  if (result === Infinity || result === -Infinity) {
+    displayValue.value = '数值溢出'
+    isError.value = true
+    return
+  }
   const formattedValue = formatNumber(String(value))
   const formattedResult = formatNumber(String(result))
   preview.value = `√(${formattedValue})`
@@ -305,6 +354,7 @@ const handleSquareRoot = () => {
   firstOperand.value = null
   operator.value = null
   isNewNumber.value = true
+  isResultLocked.value = true
 }
 
 const handlePercent = () => {
