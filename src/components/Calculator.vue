@@ -110,6 +110,15 @@ const handleNumber = (num) => {
   
   hasClearedPreview.value = false
   
+  if (preview.value.includes('=')) {
+    preview.value = ''
+    displayValue.value = num
+    firstOperand.value = null
+    operator.value = null
+    isResultLocked.value = false
+    return
+  }
+  
   if (isNewNumber.value) {
     displayValue.value = num
     isNewNumber.value = false
