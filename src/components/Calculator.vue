@@ -14,7 +14,6 @@
 
     <div class="calculator-toolbar">
       <button class="toolbar-btn">☰ 标准</button>
-      <button class="toolbar-btn">⊞</button>
       <div class="toolbar-spacer"></div>
       <button class="toolbar-btn">↻</button>
     </div>
@@ -29,7 +28,7 @@
       <button class="memory-btn">M+</button>
       <button class="memory-btn">M-</button>
       <button class="memory-btn">MS</button>
-      <button class="memory-btn">M⇅</button>
+      <button class="memory-btn">M∨</button>
     </div>
 
     <div class="calculator-buttons">
