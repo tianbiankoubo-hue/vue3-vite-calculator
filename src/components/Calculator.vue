@@ -412,7 +412,7 @@ const handlePercent = () => {
   align-items: center;
   padding: 8px 12px;
   background: linear-gradient(to bottom, #ffffff, #f3f4f6);
-  border-bottom: 1px solid #e5e7eb;
+
 }
 
 .header-left {
@@ -485,7 +485,6 @@ const handlePercent = () => {
 
 .calculator-display {
   padding: 12px 16px 24px;
-  background-color: #ffffff;
   text-align: right;
   overflow: hidden;
 }
@@ -504,7 +503,7 @@ const handlePercent = () => {
 }
 
 .result-area {
-  font-weight: 300;
+  font-weight: 600;
   color: #111827;
   font-family: 'Segoe UI', 'Helvetica Neue', sans-serif;
   width: 310px;
@@ -517,7 +516,7 @@ const handlePercent = () => {
 
 .calculator-memory {
   display: flex;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom:none;
 }
 
 .memory-btn {
@@ -537,6 +536,8 @@ const handlePercent = () => {
 .calculator-buttons {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding: 8px;
 }
 
 .btn {
@@ -544,56 +545,45 @@ const handlePercent = () => {
   font-size: 18px;
   border: none;
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  transition: all 0.15s ease;
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06);
 }
 
 .btn-number {
-  background-color: #ffffff;
+  background-color: #FFFFFF;
   color: #111827;
-  border-bottom: 1px solid #e5e7eb;
-  border-right: 1px solid #e5e7eb;
 }
 
 .btn-number:hover {
-  background-color: #f3f4f6;
+  background-color: #FCFCFC;
 }
 
 .btn-function {
-  background-color: #f9fafb;
+  background-color: #FFFFFF;
   color: #374151;
-  border-bottom: 1px solid #e5e7eb;
-  border-right: 1px solid #e5e7eb;
 }
 
 .btn-function:hover {
-  background-color: #f3f4f6;
+  background-color: #FCFCFC;
 }
 
 .btn-operator {
-  background-color: #f3f4f6;
+  background-color: #FFFFFF;
   color: #374151;
-  border-bottom: 1px solid #e5e7eb;
 }
 
 .btn-operator:hover {
-  background-color: #e5e7eb;
+  background-color: #FCFCFC;
 }
 
 .btn-equals {
-  background-color: #1a73e8;
+  background-color: #0067C0;
   color: white;
-  border-bottom: none;
 }
 
 .btn-equals:hover {
-  background-color: #1557b0;
+  background-color: #1975C5;
 }
 
-.btn:nth-child(4n) {
-  border-right: none;
-}
-
-.btn:nth-child(n+21) {
-  border-bottom: none;
-}
 </style>
