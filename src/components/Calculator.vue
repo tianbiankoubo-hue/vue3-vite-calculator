@@ -19,8 +19,8 @@
     </div>
 
     <div class="calculator-display">
-      <div class="preview-area">{{ preview }}</div>
-      <div class="result-area">{{ displayValue }}</div>
+      <div class="preview-area" :style="{ fontSize: previewFontSize }">{{ preview }}</div>
+      <div class="result-area" :style="{ fontSize: resultFontSize }">{{ displayValue }}</div>
     </div>
 
     <div class="calculator-memory">
@@ -67,7 +67,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 
 const preview = ref('')
 const displayValue = ref('0')
@@ -77,6 +77,24 @@ const isError = ref(false)
 const isNewNumber = ref(false)
 const isResultLocked = ref(false)
 const hasClearedPreview = ref(false)
+
+const resultFontSize = computed(() => {
+  const length = displayValue.value.length
+  if (length <= 12) return '48px'
+  if (length <= 21) return '28px'
+  if (length <= 25) return '24px'
+  if (length <= 31) return '20px'
+  if (length <= 38) return '16px'
+  return '12px'
+})
+
+const previewFontSize = computed(() => {
+  const length = preview.value.length
+  if (length <= 28) return '18px'
+  if (length <= 32) return '16px'
+  if (length <= 36) return '14px'
+  return '12px'
+})
 
 const formatNumber = (numStr) => {
   if (numStr === '') return '0'
@@ -469,22 +487,32 @@ const handlePercent = () => {
   padding: 12px 16px 24px;
   background-color: #ffffff;
   text-align: right;
+  overflow: hidden;
 }
 
 .preview-area {
-  font-size: 18px;
   font-weight: 400;
   color: #6b7280;
   font-family: 'Segoe UI', 'Helvetica Neue', sans-serif;
   min-height: 24px;
   margin-bottom: 8px;
+  width: 310px;
+  height: 24px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-align: right;
 }
 
 .result-area {
-  font-size: 48px;
   font-weight: 300;
   color: #111827;
   font-family: 'Segoe UI', 'Helvetica Neue', sans-serif;
+  width: 310px;
+  height: 56px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-align: right;
+  line-height: 56px;
 }
 
 .calculator-memory {
