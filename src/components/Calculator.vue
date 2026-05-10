@@ -74,13 +74,17 @@ const displayValue = ref('0')
 const firstOperand = ref(null)
 const operator = ref(null)
 const isError = ref(false)
+const isNewNumber = ref(false)
 
 const handleNumber = (num) => {
   if (isError.value) {
     return
   }
   
-  if (displayValue.value === '0') {
+  if (isNewNumber.value) {
+    displayValue.value = num
+    isNewNumber.value = false
+  } else if (displayValue.value === '0') {
     displayValue.value = num
   } else {
     displayValue.value += num
@@ -107,12 +111,14 @@ const handleOperator = (op) => {
     operator.value = op
     const displayOp = op === '/' ? '÷' : op === '*' ? '×' : op
     preview.value = displayValue.value + displayOp
+    isNewNumber.value = true
   } else {
     handleEquals()
     firstOperand.value = parseFloat(displayValue.value)
     operator.value = op
     const displayOp = op === '/' ? '÷' : op === '*' ? '×' : op
     preview.value = displayValue.value + displayOp
+    isNewNumber.value = true
   }
 }
 
@@ -121,7 +127,7 @@ const handleEquals = () => {
     return
   }
   
-  const secondOperand = parseFloat(displayValue.value)
+  const secondOperand = isNewNumber.value ? firstOperand.value : parseFloat(displayValue.value)
   let result
   
   switch (operator.value) {
@@ -147,9 +153,15 @@ const handleEquals = () => {
   }
   
   displayValue.value = String(result)
-  preview.value = preview.value + displayValue.value + '='
+  const displayOp = operator.value === '/' ? '÷' : operator.value === '*' ? '×' : operator.value
+  if (isNewNumber.value) {
+    preview.value = firstOperand.value + displayOp + firstOperand.value + '='
+  } else {
+    preview.value = preview.value + displayValue.value + '='
+  }
   firstOperand.value = null
   operator.value = null
+  isNewNumber.value = false
 }
 
 const handleC = () => {
@@ -158,6 +170,7 @@ const handleC = () => {
   firstOperand.value = null
   operator.value = null
   isError.value = false
+  isNewNumber.value = false
 }
 
 const handleCE = () => {
@@ -174,6 +187,7 @@ const handleBackspace = () => {
     firstOperand.value = null
     operator.value = null
     isError.value = false
+    isNewNumber.value = false
     return
   }
   
@@ -219,6 +233,7 @@ const handleReciprocal = () => {
   displayValue.value = String(result)
   firstOperand.value = null
   operator.value = null
+  isNewNumber.value = true
 }
 
 const handleSquare = () => {
@@ -232,6 +247,7 @@ const handleSquare = () => {
   displayValue.value = String(result)
   firstOperand.value = null
   operator.value = null
+  isNewNumber.value = true
 }
 
 const handleSquareRoot = () => {
@@ -251,6 +267,7 @@ const handleSquareRoot = () => {
   displayValue.value = String(result)
   firstOperand.value = null
   operator.value = null
+  isNewNumber.value = true
 }
 
 const handlePercent = () => {
