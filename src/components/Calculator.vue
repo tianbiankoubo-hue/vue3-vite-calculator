@@ -147,6 +147,7 @@ const handleEquals = () => {
   }
   
   displayValue.value = String(result)
+  preview.value = preview.value + displayValue.value + '='
   firstOperand.value = null
   operator.value = null
 }
