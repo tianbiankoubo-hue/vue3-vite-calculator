@@ -236,16 +236,14 @@ const handleNegate = () => {
     return
   }
   
+  if (displayValue.value === '0') {
+    return
+  }
+  
   if (displayValue.value.startsWith('-')) {
     displayValue.value = displayValue.value.slice(1)
   } else {
     displayValue.value = '-' + displayValue.value
-  }
-  
-  if (preview.value) {
-    if (preview.value.endsWith('+') || preview.value.endsWith('-') || preview.value.endsWith('×') || preview.value.endsWith('÷')) {
-      preview.value = preview.value + displayValue.value
-    }
   }
 }
 
