@@ -19,7 +19,8 @@
     </div>
 
     <div class="calculator-display">
-      <span class="display-value">0</span>
+      <div class="preview-area">{{ preview }}</div>
+      <div class="result-area">{{ displayValue }}</div>
     </div>
 
     <div class="calculator-memory">
@@ -32,40 +33,234 @@
     </div>
 
     <div class="calculator-buttons">
-      <button class="btn btn-function">%</button>
-      <button class="btn btn-function">CE</button>
-      <button class="btn btn-function">C</button>
-      <button class="btn btn-operator">⌫</button>
+      <button class="btn btn-function" @click="handlePercent()">%</button>
+      <button class="btn btn-function" @click="handleCE()">CE</button>
+      <button class="btn btn-function" @click="handleC()">C</button>
+      <button class="btn btn-operator" @click="handleBackspace()">⌫</button>
       
-      <button class="btn btn-function">1/x</button>
-      <button class="btn btn-function">x²</button>
-      <button class="btn btn-function">√x</button>
-      <button class="btn btn-operator">÷</button>
+      <button class="btn btn-function" @click="handleReciprocal()">1/x</button>
+      <button class="btn btn-function" @click="handleSquare()">x²</button>
+      <button class="btn btn-function" @click="handleSquareRoot()">√x</button>
+      <button class="btn btn-operator" @click="handleOperator('/')">÷</button>
       
-      <button class="btn btn-number">7</button>
-      <button class="btn btn-number">8</button>
-      <button class="btn btn-number">9</button>
-      <button class="btn btn-operator">×</button>
+      <button class="btn btn-number" @click="handleNumber('7')">7</button>
+      <button class="btn btn-number" @click="handleNumber('8')">8</button>
+      <button class="btn btn-number" @click="handleNumber('9')">9</button>
+      <button class="btn btn-operator" @click="handleOperator('*')">×</button>
       
-      <button class="btn btn-number">4</button>
-      <button class="btn btn-number">5</button>
-      <button class="btn btn-number">6</button>
-      <button class="btn btn-operator">−</button>
+      <button class="btn btn-number" @click="handleNumber('4')">4</button>
+      <button class="btn btn-number" @click="handleNumber('5')">5</button>
+      <button class="btn btn-number" @click="handleNumber('6')">6</button>
+      <button class="btn btn-operator" @click="handleOperator('-')">−</button>
       
-      <button class="btn btn-number">1</button>
-      <button class="btn btn-number">2</button>
-      <button class="btn btn-number">3</button>
-      <button class="btn btn-operator">+</button>
+      <button class="btn btn-number" @click="handleNumber('1')">1</button>
+      <button class="btn btn-number" @click="handleNumber('2')">2</button>
+      <button class="btn btn-number" @click="handleNumber('3')">3</button>
+      <button class="btn btn-operator" @click="handleOperator('+')">+</button>
       
-      <button class="btn btn-number">±</button>
-      <button class="btn btn-number">0</button>
-      <button class="btn btn-number">.</button>
-      <button class="btn btn-equals">=</button>
+      <button class="btn btn-number" @click="handleNegate()">±</button>
+      <button class="btn btn-number" @click="handleNumber('0')">0</button>
+      <button class="btn btn-number" @click="handleDot()">.</button>
+      <button class="btn btn-equals" @click="handleEquals()">=</button>
     </div>
   </div>
 </template>
 
 <script setup>
+import { ref } from 'vue'
+
+const preview = ref('')
+const displayValue = ref('0')
+const firstOperand = ref(null)
+const operator = ref(null)
+const isError = ref(false)
+
+const handleNumber = (num) => {
+  if (isError.value) {
+    return
+  }
+  
+  if (displayValue.value === '0') {
+    displayValue.value = num
+  } else {
+    displayValue.value += num
+  }
+}
+
+const handleDot = () => {
+  if (isError.value) {
+    return
+  }
+  
+  if (!displayValue.value.includes('.')) {
+    displayValue.value += '.'
+  }
+}
+
+const handleOperator = (op) => {
+  if (isError.value) {
+    return
+  }
+  
+  if (firstOperand.value === null) {
+    firstOperand.value = parseFloat(displayValue.value)
+    operator.value = op
+    const displayOp = op === '/' ? '÷' : op === '*' ? '×' : op
+    preview.value = displayValue.value + displayOp
+  } else {
+    handleEquals()
+    firstOperand.value = parseFloat(displayValue.value)
+    operator.value = op
+    const displayOp = op === '/' ? '÷' : op === '*' ? '×' : op
+    preview.value = displayValue.value + displayOp
+  }
+}
+
+const handleEquals = () => {
+  if (isError.value || firstOperand.value === null || operator.value === null) {
+    return
+  }
+  
+  const secondOperand = parseFloat(displayValue.value)
+  let result
+  
+  switch (operator.value) {
+    case '+':
+      result = firstOperand.value + secondOperand
+      break
+    case '-':
+      result = firstOperand.value - secondOperand
+      break
+    case '*':
+      result = firstOperand.value * secondOperand
+      break
+    case '/':
+      if (secondOperand === 0) {
+        displayValue.value = '除数不能为0'
+        isError.value = true
+        return
+      }
+      result = firstOperand.value / secondOperand
+      break
+    default:
+      return
+  }
+  
+  displayValue.value = String(result)
+  firstOperand.value = null
+  operator.value = null
+}
+
+const handleC = () => {
+  preview.value = ''
+  displayValue.value = '0'
+  firstOperand.value = null
+  operator.value = null
+  isError.value = false
+}
+
+const handleCE = () => {
+  if (isError.value) {
+    return
+  }
+  displayValue.value = '0'
+}
+
+const handleBackspace = () => {
+  if (isError.value) {
+    preview.value = ''
+    displayValue.value = '0'
+    firstOperand.value = null
+    operator.value = null
+    isError.value = false
+    return
+  }
+  
+  if (displayValue.value.length > 1) {
+    displayValue.value = displayValue.value.slice(0, -1)
+  } else {
+    displayValue.value = '0'
+  }
+}
+
+const handleNegate = () => {
+  if (isError.value) {
+    return
+  }
+  
+  if (displayValue.value.startsWith('-')) {
+    displayValue.value = displayValue.value.slice(1)
+  } else {
+    displayValue.value = '-' + displayValue.value
+  }
+  
+  if (preview.value) {
+    if (preview.value.endsWith('+') || preview.value.endsWith('-') || preview.value.endsWith('×') || preview.value.endsWith('÷')) {
+      preview.value = preview.value + displayValue.value
+    }
+  }
+}
+
+const handleReciprocal = () => {
+  if (isError.value) {
+    return
+  }
+  
+  const value = parseFloat(displayValue.value)
+  if (value === 0) {
+    displayValue.value = '除数不能为0'
+    isError.value = true
+    return
+  }
+  
+  const result = 1 / value
+  preview.value = `1/(${displayValue.value})`
+  displayValue.value = String(result)
+  firstOperand.value = null
+  operator.value = null
+}
+
+const handleSquare = () => {
+  if (isError.value) {
+    return
+  }
+  
+  const value = parseFloat(displayValue.value)
+  const result = value * value
+  preview.value = `sqr(${displayValue.value})`
+  displayValue.value = String(result)
+  firstOperand.value = null
+  operator.value = null
+}
+
+const handleSquareRoot = () => {
+  if (isError.value) {
+    return
+  }
+  
+  const value = parseFloat(displayValue.value)
+  if (value < 0) {
+    displayValue.value = '除数不能为0'
+    isError.value = true
+    return
+  }
+  
+  const result = Math.sqrt(value)
+  preview.value = `√(${displayValue.value})`
+  displayValue.value = String(result)
+  firstOperand.value = null
+  operator.value = null
+}
+
+const handlePercent = () => {
+  if (isError.value) {
+    return
+  }
+  
+  const value = parseFloat(displayValue.value)
+  const result = value / 100
+  displayValue.value = String(result)
+}
 </script>
 
 <style scoped>
@@ -156,12 +351,21 @@
 }
 
 .calculator-display {
-  padding: 24px 16px;
+  padding: 12px 16px 24px;
   background-color: #ffffff;
   text-align: right;
 }
 
-.display-value {
+.preview-area {
+  font-size: 18px;
+  font-weight: 400;
+  color: #6b7280;
+  font-family: 'Segoe UI', 'Helvetica Neue', sans-serif;
+  min-height: 24px;
+  margin-bottom: 8px;
+}
+
+.result-area {
   font-size: 48px;
   font-weight: 300;
   color: #111827;
