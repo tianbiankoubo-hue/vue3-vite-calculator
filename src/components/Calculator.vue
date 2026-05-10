@@ -76,6 +76,31 @@ const operator = ref(null)
 const isError = ref(false)
 const isNewNumber = ref(false)
 
+const formatNumber = (numStr) => {
+  if (numStr === '') return '0'
+  if (numStr === '.') return '0'
+  
+  const num = parseFloat(numStr)
+  if (isNaN(num)) return numStr
+  
+  const str = num.toString()
+  if (str.includes('.')) {
+    const parts = str.split('.')
+    if (parts[0] === '0' && parseFloat(parts[1]) === 0) {
+      return '0'
+    }
+    let decimalPart = parts[1]
+    while (decimalPart.length > 0 && decimalPart.endsWith('0')) {
+      decimalPart = decimalPart.slice(0, -1)
+    }
+    if (decimalPart.length === 0) {
+      return parts[0]
+    }
+    return parts[0] + '.' + decimalPart
+  }
+  return str
+}
+
 const handleNumber = (num) => {
   if (isError.value) {
     return
@@ -106,18 +131,23 @@ const handleOperator = (op) => {
     return
   }
   
+  const formattedValue = formatNumber(displayValue.value)
+  displayValue.value = formattedValue
+  
   if (firstOperand.value === null) {
-    firstOperand.value = parseFloat(displayValue.value)
+    firstOperand.value = parseFloat(formattedValue)
     operator.value = op
     const displayOp = op === '/' ? '÷' : op === '*' ? '×' : op
-    preview.value = displayValue.value + displayOp
+    preview.value = formattedValue + displayOp
     isNewNumber.value = true
   } else {
     handleEquals()
-    firstOperand.value = parseFloat(displayValue.value)
+    const currentFormatted = formatNumber(displayValue.value)
+    displayValue.value = currentFormatted
+    firstOperand.value = parseFloat(currentFormatted)
     operator.value = op
     const displayOp = op === '/' ? '÷' : op === '*' ? '×' : op
-    preview.value = displayValue.value + displayOp
+    preview.value = currentFormatted + displayOp
     isNewNumber.value = true
   }
 }
@@ -152,12 +182,15 @@ const handleEquals = () => {
       return
   }
   
-  displayValue.value = String(result)
+  const formattedResult = formatNumber(String(result))
+  displayValue.value = formattedResult
   const displayOp = operator.value === '/' ? '÷' : operator.value === '*' ? '×' : operator.value
+  const formattedFirstOperand = formatNumber(String(firstOperand.value))
   if (isNewNumber.value) {
-    preview.value = firstOperand.value + displayOp + firstOperand.value + '='
+    preview.value = formattedFirstOperand + displayOp + formattedFirstOperand + '='
   } else {
-    preview.value = preview.value + displayValue.value + '='
+    const formattedSecondOperand = formatNumber(String(secondOperand))
+    preview.value = formattedFirstOperand + displayOp + formattedSecondOperand + '='
   }
   firstOperand.value = null
   operator.value = null
@@ -229,8 +262,10 @@ const handleReciprocal = () => {
   }
   
   const result = 1 / value
-  preview.value = `1/(${displayValue.value})`
-  displayValue.value = String(result)
+  const formattedValue = formatNumber(String(value))
+  const formattedResult = formatNumber(String(result))
+  preview.value = `1/(${formattedValue})`
+  displayValue.value = formattedResult
   firstOperand.value = null
   operator.value = null
   isNewNumber.value = true
@@ -243,8 +278,10 @@ const handleSquare = () => {
   
   const value = parseFloat(displayValue.value)
   const result = value * value
-  preview.value = `sqr(${displayValue.value})`
-  displayValue.value = String(result)
+  const formattedValue = formatNumber(String(value))
+  const formattedResult = formatNumber(String(result))
+  preview.value = `sqr(${formattedValue})`
+  displayValue.value = formattedResult
   firstOperand.value = null
   operator.value = null
   isNewNumber.value = true
@@ -263,8 +300,10 @@ const handleSquareRoot = () => {
   }
   
   const result = Math.sqrt(value)
-  preview.value = `√(${displayValue.value})`
-  displayValue.value = String(result)
+  const formattedValue = formatNumber(String(value))
+  const formattedResult = formatNumber(String(result))
+  preview.value = `√(${formattedValue})`
+  displayValue.value = formattedResult
   firstOperand.value = null
   operator.value = null
   isNewNumber.value = true
@@ -277,7 +316,8 @@ const handlePercent = () => {
   
   const value = parseFloat(displayValue.value)
   const result = value / 100
-  displayValue.value = String(result)
+  const formattedResult = formatNumber(String(result))
+  displayValue.value = formattedResult
 }
 </script>
 
